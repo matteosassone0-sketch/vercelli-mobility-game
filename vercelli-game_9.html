@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Auto o bici? — Vercelli alla prova</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<style>
+  :root {
+    --carta: #F2EFE7;
+    --ink: #23231F;
+    --grigio: #6E6B62;
+    --bordo: #DDD8CB;
+    --auto: #3D5A80;
+    --auto-chiaro: #DCE5F0;
+    --bici: #1F8A5B;
+    --bici-chiaro: #DDF0E5;
+    --mattone: #C05B33;
+    --bianco: #FFFFFF;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: 'Archivo', -apple-system, sans-serif;
+    background: var(--carta);
+    color: var(--ink);
+    margin: 0;
+    padding: 0 16px 60px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .wrap { width: 100%; max-width: 860px; }
+
+  header { text-align: center; padding: 30px 0 6px; }
+  .evento {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--mattone);
+    border: 2px solid var(--mattone);
+    border-radius: 999px;
+    padding: 6px 16px;
+    margin-bottom: 14px;
+  }
+  h1 {
+    font-weight: 800;
+    font-size: clamp(28px, 5vw, 42px);
+    letter-spacing: -0.5px;
+    margin: 0;
+    text-transform: uppercase;
+  }
+  h1 .vs { color: var(--grigio); font-weight: 400; }
+  h1 .m-auto { color: var(--auto); }
+  h1 .m-bici { color: var(--bici); }
+  .tesi {
+    font-size: 16px;
+    color: var(--grigio);
+    max-width: 600px;
+    margin: 10px auto 0;
+    line-height: 1.5;
+  }
+
+  .step-label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 800;
+    font-size: 13px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--ink);
+    margin: 30px 0 12px;
+  }
+  .step-label::after { content: ""; flex: 1; height: 2px; background: var(--bordo); }
+  .step-label .n {
+    background: var(--ink);
+    color: var(--carta);
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+  }
+
+  #map {
+    width: 100%;
+    height: 420px;
+    border-radius: 16px;
+    border: 2px solid var(--ink);
+    z-index: 0;
+  }
+
+  #tarPanel {
+    display: none;
+    background: var(--ink);
+    color: var(--carta);
+    border-radius: 12px;
+    padding: 12px 16px;
+    margin-top: 10px;
+    font-size: 12.5px;
+    line-height: 1.7;
+  }
+  #tarPanel b { color: #F2C14E; }
+  #tarPanel code {
+    font-family: monospace;
+    font-size: 12.5px;
+    user-select: all;
+  }
+
+  .chips {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .chip {
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 600;
+    padding: 10px 8px;
+    border-radius: 10px;
+    border: 1.5px solid var(--bordo);
+    background: var(--bianco);
+    color: var(--ink);
+    cursor: pointer;
+    transition: transform .08s, border-color .15s, background .15s;
+    text-align: center;
+    line-height: 1.25;
+  }
+  .chip:hover:not(:disabled) { border-color: var(--ink); transform: translateY(-1px); }
+  .chip:disabled { opacity: .55; cursor: default; }
+  .chip .tag {
+    display: none;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    margin-top: 3px;
+  }
+  .chip.sel-a, .chip.sel-b {
+    background: var(--mattone);
+    border-color: var(--mattone);
+    color: #fff;
+  }
+  .chip.sel-a .tag, .chip.sel-b .tag { display: block; }
+
+  .hint { font-size: 13.5px; color: var(--grigio); margin-top: 10px; text-align: center; }
+
+  #stimaPanel, #risultati { display: none; }
+
+  .stima-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  .mode-card {
+    background: var(--bianco);
+    border: 2px solid var(--bordo);
+    border-radius: 16px;
+    padding: 18px;
+  }
+  .mode-card.auto { border-top: 6px solid var(--auto); }
+  .mode-card.bici { border-top: 6px solid var(--bici); }
+  .mode-card h3 {
+    margin: 0 0 4px;
+    font-size: 15px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .mode-card.auto h3 { color: var(--auto); }
+  .mode-card.bici h3 { color: var(--bici); }
+  .mode-card .sotto { font-size: 12.5px; color: var(--grigio); margin: 0 0 14px; }
+  .readout {
+    font-size: 44px;
+    font-weight: 800;
+    line-height: 1;
+    margin-bottom: 2px;
+  }
+  .readout small { font-size: 15px; font-weight: 600; color: var(--grigio); }
+  input[type=range] { width: 100%; margin-top: 12px; }
+  .mode-card.auto input[type=range] { accent-color: var(--auto); }
+  .mode-card.bici input[type=range] { accent-color: var(--bici); }
+
+  .azioni { display: flex; justify-content: center; gap: 10px; margin-top: 18px; }
+  .btn {
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+    padding: 13px 26px;
+    border-radius: 12px;
+    border: 2px solid var(--ink);
+    cursor: pointer;
+    transition: transform .08s;
+  }
+  .btn:hover:not(:disabled) { transform: translateY(-1px); }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .btn-primo { background: var(--ink); color: var(--carta); }
+  .btn-secondo { background: transparent; color: var(--ink); }
+  #caricamento {
+    text-align: center;
+    color: var(--grigio);
+    font-size: 14px;
+    margin-top: 12px;
+    display: none;
+  }
+
+  .conf-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  .conf-card {
+    background: var(--bianco);
+    border: 2px solid var(--bordo);
+    border-radius: 16px;
+    padding: 18px;
+  }
+  .conf-card h3 {
+    margin: 0 0 12px;
+    font-size: 14px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .conf-card.auto h3 { color: var(--auto); }
+  .conf-card.bici h3 { color: var(--bici); }
+  .barra-riga { margin-bottom: 10px; }
+  .barra-riga .lbl {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12.5px;
+    color: var(--grigio);
+    margin-bottom: 4px;
+  }
+  .barra-riga .lbl b { color: var(--ink); font-size: 13px; }
+  .barra {
+    height: 16px;
+    border-radius: 8px;
+    width: 0%;
+    transition: width .9s cubic-bezier(.2,.8,.2,1);
+  }
+  .conf-card.auto .barra.stima { background: var(--auto-chiaro); border: 1px solid var(--auto); }
+  .conf-card.auto .barra.reale { background: var(--auto); }
+  .conf-card.bici .barra.stima { background: var(--bici-chiaro); border: 1px solid var(--bici); }
+  .conf-card.bici .barra.reale { background: var(--bici); }
+
+  .verdetto {
+    margin-top: 16px;
+    background: var(--bianco);
+    border: 3px solid var(--ink);
+    border-radius: 18px;
+    padding: 20px 22px;
+    text-align: center;
+  }
+  .verdetto .delta {
+    font-size: clamp(20px, 3.8vw, 30px);
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: -0.3px;
+    line-height: 1.25;
+  }
+  .verdetto .delta.vince-bici { color: var(--bici); }
+  .verdetto .delta.pari { color: var(--ink); }
+  .verdetto .delta.vince-auto { color: var(--auto); }
+  .verdetto .spiega { font-size: 14.5px; color: var(--grigio); margin-top: 8px; line-height: 1.55; }
+  .verdetto .co2 {
+    display: inline-block;
+    margin-top: 12px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--bici);
+    background: var(--bici-chiaro);
+    border-radius: 999px;
+    padding: 6px 14px;
+  }
+  .verdetto .fonte {
+    font-size: 12px;
+    color: var(--grigio);
+    margin-top: 10px;
+    font-style: italic;
+  }
+
+  #statoTotale {
+    text-align: center;
+    font-size: 13px;
+    color: var(--grigio);
+    margin-top: 14px;
+    line-height: 1.6;
+  }
+
+  .legenda {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    margin-top: 12px;
+    font-size: 12.5px;
+    color: var(--grigio);
+  }
+  .legenda .righe { display: flex; gap: 18px; }
+  .legenda span.voce::before {
+    content: "";
+    display: inline-block;
+    width: 22px; height: 4px;
+    border-radius: 2px;
+    margin-right: 6px;
+    vertical-align: middle;
+  }
+  .legenda .l-auto::before { background: var(--auto); }
+  .legenda .l-bici::before { background: var(--bici); }
+  .legenda .disclaimer { font-size: 11.5px; font-style: italic; }
+
+  .pin {
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    background: var(--bianco);
+    border: 2.5px solid var(--ink);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    box-shadow: 0 2px 5px rgba(0,0,0,.3);
+    cursor: pointer;
+  }
+  .pin.attivo {
+    background: var(--mattone);
+    border-color: var(--mattone);
+    color: #fff;
+    font-weight: 800;
+    font-family: 'Archivo', sans-serif;
+    font-size: 13px;
+  }
+  .tt-lbl {
+    font-family: 'Archivo', sans-serif;
+    font-weight: 600;
+    font-size: 12px;
+  }
+
+  @media (max-width: 640px) {
+    #map { height: 340px; }
+    .stima-grid, .conf-grid { grid-template-columns: 1fr; }
+    .readout { font-size: 38px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="evento">Settimana Europea della Mobilit&agrave; &middot; 16&ndash;22 settembre 2026</div>
+    <h1><span class="m-auto">Auto</span> <span class="vs">o</span> <span class="m-bici">bici</span>?</h1>
+    <p class="tesi">Scegli due luoghi di Vercelli, stima i tempi di viaggio in auto e in bici, poi confrontali con quelli reali rilevati da Google&nbsp;Maps. E scopri quanta CO&#8322; eviti ogni volta che scegli la bici.</p>
+  </header>
+
+  <div class="step-label"><span class="n">1</span> Scegli partenza e arrivo</div>
+  <div id="map"></div>
+  <div id="tarPanel"></div>
+  <div class="chips" id="chips"></div>
+  <p class="hint" id="hintSelezione">Tocca due punti: il primo &egrave; la partenza, il secondo l'arrivo.</p>
+
+  <div id="stimaPanel">
+    <div class="step-label"><span class="n">2</span> Fai la tua stima</div>
+    <div class="stima-grid">
+      <div class="mode-card auto">
+        <h3>In auto</h3>
+        <p class="sotto">Minuti di viaggio da <b class="nomeA">?</b> a <b class="nomeB">?</b></p>
+        <div class="readout"><span id="outAuto">5</span> <small>min</small></div>
+        <input type="range" id="sliderAuto" min="1" max="15" step="1" value="5">
+      </div>
+      <div class="mode-card bici">
+        <h3>In bici</h3>
+        <p class="sotto">Minuti di viaggio da <b class="nomeA">?</b> a <b class="nomeB">?</b></p>
+        <div class="readout"><span id="outBici">8</span> <small>min</small></div>
+        <input type="range" id="sliderBici" min="1" max="20" step="1" value="8">
+      </div>
+    </div>
+    <div class="azioni">
+      <button class="btn btn-primo" id="btnVerifica">Verifica i tempi reali</button>
+    </div>
+    <p id="caricamento">Recupero il tracciato dei percorsi&hellip;</p>
+  </div>
+
+  <div id="risultati">
+    <div class="step-label"><span class="n">3</span> Il confronto</div>
+    <div class="conf-grid">
+      <div class="conf-card auto">
+        <h3>In auto</h3>
+        <div class="barra-riga">
+          <div class="lbl"><span>La tua stima</span><b id="vAutoStima">-</b></div>
+          <div class="barra stima" id="bAutoStima"></div>
+        </div>
+        <div class="barra-riga">
+          <div class="lbl"><span>Tempo reale</span><b id="vAutoReale">-</b></div>
+          <div class="barra reale" id="bAutoReale"></div>
+        </div>
+      </div>
+      <div class="conf-card bici">
+        <h3>In bici</h3>
+        <div class="barra-riga">
+          <div class="lbl"><span>La tua stima</span><b id="vBiciStima">-</b></div>
+          <div class="barra stima" id="bBiciStima"></div>
+        </div>
+        <div class="barra-riga">
+          <div class="lbl"><span>Tempo reale</span><b id="vBiciReale">-</b></div>
+          <div class="barra reale" id="bBiciReale"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="verdetto">
+      <div class="delta" id="verdettoDelta">-</div>
+      <div class="spiega" id="verdettoSpiega">-</div>
+      <div class="co2" id="verdettoCo2"></div>
+      <div class="fonte" id="fonteRiga">Tempi di percorrenza rilevati da Google Maps.</div>
+    </div>
+
+    <div class="legenda" id="legenda">
+      <div class="righe">
+        <span class="voce l-auto">Percorso auto</span>
+        <span class="voce l-bici">Percorso bici</span>
+      </div>
+      <span class="disclaimer">Tracciati indicativi disegnati su OpenStreetMap.</span>
+    </div>
+
+    <div id="statoTotale"></div>
+
+    <div class="azioni">
+      <button class="btn btn-secondo" id="btnNuova">Nuova sfida</button>
+    </div>
+  </div>
+
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+/* ============================================================
+   PUNTI DI VERCELLI - coordinate fisse (lat, lon)
+   Da correggere in modalità taratura (#taratura): trascina il
+   marker, leggi le coordinate nel pannello, sostituisci qui.
+   ============================================================ */
+const PUNTI = [
+  { id: "basilica",  nome: "Basilica Sant'Andrea",  lat: 45.32866, lon: 8.41879, em: "\u26EA" },
+  { id: "stazione",  nome: "Stazione (P.za Roma)",  lat: 45.32973, lon: 8.41663, em: "\uD83D\uDE86" },
+  { id: "borgogna",  nome: "Museo Borgogna",        lat: 45.32551, lon: 8.42677, em: "\uD83D\uDDBC\uFE0F" },
+  { id: "ospedale",  nome: "Ospedale",              lat: 45.31781, lon: 8.41445, em: "\uD83C\uDFE5" },
+  { id: "stadio",    nome: "Stadio Silvio Piola",   lat: 45.31980, lon: 8.42127, em: "\u26BD" },
+  { id: "municipio", nome: "Piazza Municipio",      lat: 45.32404, lon: 8.42307, em: "\uD83C\uDFDB\uFE0F" },
+  { id: "teatro",    nome: "Teatro Civico",         lat: 45.32795, lon: 8.42169, em: "\uD83C\uDFAD" },
+  { id: "centrocomm",nome: "Centro commerciale",    lat: 45.31959, lon: 8.39270, em: "\uD83D\uDED2" },
+  { id: "pala",      nome: "PalaPregnolato",        lat: 45.33496, lon: 8.41909, em: "\uD83C\uDFD2" },
+  { id: "aeroporto", nome: "Aeroporto",             lat: 45.31179, lon: 8.42289, em: "\u2708\uFE0F" }
+];
+
+/* ============================================================
+   TEMPI DI PERCORRENZA (fonte: Google Maps, rilevazione manuale)
+   Chiave: "partenza|arrivo"  Valore: [minuti auto, minuti bici]
+   ============================================================ */
+const TEMPI = {
+  "basilica|stazione": [1, 1],   "stazione|basilica": [2, 2],
+  "basilica|borgogna": [4, 3],   "borgogna|basilica": [5, 3],
+  "basilica|ospedale": [5, 7],   "ospedale|basilica": [5, 6],
+  "basilica|stadio": [5, 5],     "stadio|basilica": [5, 6],
+  "basilica|municipio": [6, 2],  "municipio|basilica": [6, 4],
+  "basilica|teatro": [6, 1],     "teatro|basilica": [3, 2],
+  "basilica|centrocomm": [8, 10],"centrocomm|basilica": [8, 10],
+  "basilica|pala": [3, 5],       "pala|basilica": [4, 5],
+  "basilica|aeroporto": [8, 9],  "aeroporto|basilica": [9, 10],
+  "stazione|borgogna": [5, 5],   "borgogna|stazione": [5, 4],
+  "stazione|ospedale": [5, 7],   "ospedale|stazione": [6, 6],
+  "stazione|stadio": [6, 5],     "stadio|stazione": [6, 6],
+  "stazione|municipio": [7, 4],  "municipio|stazione": [7, 6],
+  "stazione|teatro": [6, 3],     "teatro|stazione": [3, 3],
+  "stazione|centrocomm": [8, 10],"centrocomm|stazione": [8, 11],
+  "stazione|pala": [4, 6],       "pala|stazione": [4, 5],
+  "stazione|aeroporto": [9, 10], "aeroporto|stazione": [10, 11],
+  "borgogna|ospedale": [7, 7],   "ospedale|borgogna": [8, 5],
+  "borgogna|stadio": [5, 4],     "stadio|borgogna": [5, 3],
+  "borgogna|municipio": [6, 2],  "municipio|borgogna": [2, 1],
+  "borgogna|teatro": [9, 2],     "teatro|borgogna": [4, 3],
+  "borgogna|centrocomm": [10, 11],"centrocomm|borgogna": [11, 10],
+  "borgogna|pala": [5, 6],       "pala|borgogna": [6, 8],
+  "borgogna|aeroporto": [6, 7],  "aeroporto|borgogna": [7, 7],
+  "ospedale|stadio": [3, 2],     "stadio|ospedale": [3, 3],
+  "ospedale|municipio": [7, 5],  "municipio|ospedale": [7, 5],
+  "ospedale|teatro": [7, 7],     "teatro|ospedale": [7, 8],
+  "ospedale|centrocomm": [4, 9], "centrocomm|ospedale": [4, 8],
+  "ospedale|pala": [8, 10],      "pala|ospedale": [7, 10],
+  "ospedale|aeroporto": [5, 5],  "aeroporto|ospedale": [5, 6],
+  "stadio|municipio": [3, 3],    "municipio|stadio": [3, 3],
+  "stadio|teatro": [6, 5],       "teatro|stadio": [7, 5],
+  "stadio|centrocomm": [5, 10],  "centrocomm|stadio": [6, 9],
+  "stadio|pala": [8, 11],        "pala|stadio": [8, 9],
+  "stadio|aeroporto": [4, 4],    "aeroporto|stadio": [4, 4],
+  "municipio|teatro": [7, 3],    "teatro|municipio": [8, 3],
+  "municipio|centrocomm": [9, 10],"centrocomm|municipio": [9, 10],
+  "municipio|pala": [8, 7],      "pala|municipio": [9, 7],
+  "municipio|aeroporto": [6, 6], "aeroporto|municipio": [7, 7],
+  "teatro|centrocomm": [10, 11], "centrocomm|teatro": [10, 11],
+  "teatro|pala": [3, 5],         "pala|teatro": [9, 6],
+  "teatro|aeroporto": [9, 9],    "aeroporto|teatro": [11, 10],
+  "centrocomm|pala": [8, 14],    "pala|centrocomm": [7, 14],
+  "centrocomm|aeroporto": [7, 13],"aeroporto|centrocomm": [5, 13],
+  "pala|aeroporto": [9, 13],     "aeroporto|pala": [10, 14]
+};
+
+/* ============================================================
+   PUNTI DI PASSAGGIO (per allineare i tracciati a Google Maps)
+   Solo per i tragitti in cui la linea disegnata non coincide
+   con il percorso di Google. Formato:
+   "partenza|arrivo": { auto: [[lat,lon], ...], bici: [[lat,lon], ...] }
+   Si possono indicare solo auto, solo bici, o entrambi.
+   Le coordinate si ottengono in modalità taratura (#taratura)
+   cliccando sulla mappa lungo il percorso corretto.
+
+   REGISTRO TARATURE (aggiornato da Claude a ogni sessione):
+   - POSIZIONI: tutti i 10 punti tarati dall'utente il 10/07/2026
+     (7 spostati: basilica, stazione, ospedale, pala, municipio,
+     aeroporto, centrocomm; 3 confermati: borgogna, stadio, teatro)
+   - TRACCIATI verificati e allineati: nessuno (ricontrollare tutto
+     con le nuove posizioni)
+   - Segnalazioni precedenti, da ricontrollare dopo la taratura:
+     basilica->borgogna (auto: Google passa per via Salvatore Vinci),
+     borgogna->basilica (bici: Google passa per via Gioberti, via del
+     Duomo, via Frova, via Simone di Collobiano, via Brighinzio)
+   ============================================================ */
+const VIE = {
+};
+
+/* Fattore di emissione medio di un'automobile (g CO2 per km).
+   Valore prudenziale, modificabile. */
+const CO2_G_PER_KM = 130;
+
+/* Data della rilevazione dei tempi su Google Maps (es. "5 luglio 2026").
+   Se valorizzata, compare nella riga della fonte. */
+const DATA_RILEVAZIONE = "";
+
+const ROUTER_AUTO = "https://routing.openstreetmap.de/routed-car/route/v1/driving/";
+const ROUTER_BICI = "https://routing.openstreetmap.de/routed-bike/route/v1/driving/";
+
+const TARATURA = window.location.hash === "#taratura";
+
+let map;
+const markers = {};
+let selezione = [];
+let bloccato = false;
+let lineaAuto = null, lineaBici = null;
+let partite = 0, sommaDelta = 0, sommaCo2 = 0;
+
+function iconaPer(p) {
+  const idx = selezione.indexOf(p.id);
+  const attivo = idx >= 0;
+  const contenuto = attivo ? (idx === 0 ? "P" : "A") : p.em;
+  return L.divIcon({
+    className: "",
+    html: '<div class="pin' + (attivo ? " attivo" : "") + '">' + contenuto + "</div>",
+    iconSize: [30, 30],
+    iconAnchor: [15, 15]
+  });
+}
+
+function aggiornaMarkers() {
+  PUNTI.forEach(p => {
+    markers[p.id].setIcon(iconaPer(p));
+    const el = document.querySelector('.chip[data-id="' + p.id + '"]');
+    el.classList.remove("sel-a", "sel-b");
+    const idx = selezione.indexOf(p.id);
+    if (idx === 0) el.classList.add("sel-a");
+    if (idx === 1) el.classList.add("sel-b");
+    el.querySelector(".tag").textContent = idx === 0 ? "PARTENZA" : idx === 1 ? "ARRIVO" : "";
+  });
+}
+
+function toccaPunto(id) {
+  if (bloccato) return;
+  const idx = selezione.indexOf(id);
+  if (idx >= 0) {
+    selezione.splice(idx, 1);
+  } else if (selezione.length < 2) {
+    selezione.push(id);
+  } else {
+    selezione[1] = id;
+  }
+  aggiornaMarkers();
+  aggiornaPannelloStima();
+}
+
+function puntoDaId(id) { return PUNTI.find(p => p.id === id); }
+
+function aggiornaPannelloStima() {
+  const pannello = document.getElementById("stimaPanel");
+  const hint = document.getElementById("hintSelezione");
+  if (selezione.length === 2) {
+    const a = puntoDaId(selezione[0]);
+    const b = puntoDaId(selezione[1]);
+    document.querySelectorAll(".nomeA").forEach(e => e.textContent = a.nome);
+    document.querySelectorAll(".nomeB").forEach(e => e.textContent = b.nome);
+    pannello.style.display = "block";
+    hint.textContent = "Tragitto: " + a.nome + " \u2192 " + b.nome + ". Tocca un punto selezionato per cambiarlo.";
+    pannello.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  } else {
+    pannello.style.display = "none";
+    document.getElementById("risultati").style.display = "none";
+    hint.textContent = selezione.length === 1
+      ? "Partenza scelta. Ora tocca il punto di arrivo."
+      : "Tocca due punti: il primo \u00E8 la partenza, il secondo l'arrivo.";
+  }
+}
+
+function coordStr(c) { return c[1] + "," + c[0]; }
+
+async function percorso(baseUrl, a, b, vie) {
+  const tappe = [[a.lat, a.lon], ...(vie || []), [b.lat, b.lon]];
+  const url = baseUrl + tappe.map(coordStr).join(";") + "?overview=full&geometries=geojson";
+  const res = await fetch(url);
+  if (!res.ok) throw new Error("HTTP " + res.status);
+  const data = await res.json();
+  if (!data.routes || !data.routes.length) throw new Error("Nessun percorso");
+  return data.routes[0];
+}
+
+function disegnaRotta(route, colore, tratteggio) {
+  const latlngs = route.geometry.coordinates.map(c => [c[1], c[0]]);
+  return L.polyline(latlngs, { color: colore, weight: 5, opacity: 0.85, dashArray: tratteggio }).addTo(map);
+}
+
+function minutiTesto(n) { return n === 1 ? "un minuto" : n + " minuti"; }
+
+async function verifica() {
+  const a = puntoDaId(selezione[0]);
+  const b = puntoDaId(selezione[1]);
+  const stimaAuto = parseInt(document.getElementById("sliderAuto").value, 10);
+  const stimaBici = parseInt(document.getElementById("sliderBici").value, 10);
+
+  const chiave = a.id + "|" + b.id;
+  const dati = TEMPI[chiave];
+  if (!dati) return;
+  const realeAuto = dati[0];
+  const realeBici = dati[1];
+  const vie = VIE[chiave] || {};
+
+  const btn = document.getElementById("btnVerifica");
+  btn.disabled = true;
+  document.getElementById("caricamento").style.display = "block";
+
+  let co2 = null;
+  if (lineaAuto) { map.removeLayer(lineaAuto); lineaAuto = null; }
+  if (lineaBici) { map.removeLayer(lineaBici); lineaBici = null; }
+  try {
+    const [rAuto, rBici] = await Promise.all([
+      percorso(ROUTER_AUTO, a, b, vie.auto),
+      percorso(ROUTER_BICI, a, b, vie.bici)
+    ]);
+    lineaAuto = disegnaRotta(rAuto, getComputedStyle(document.documentElement).getPropertyValue("--auto").trim(), null);
+    lineaBici = disegnaRotta(rBici, getComputedStyle(document.documentElement).getPropertyValue("--bici").trim(), "10 8");
+    map.fitBounds(lineaAuto.getBounds().extend(lineaBici.getBounds()), { padding: [40, 40] });
+    co2 = (rAuto.distance / 1000) * CO2_G_PER_KM;
+  } catch (e) {
+    map.fitBounds(L.latLngBounds([[a.lat, a.lon], [b.lat, b.lon]]), { padding: [60, 60] });
+  }
+
+  document.getElementById("caricamento").style.display = "none";
+  bloccato = true;
+  document.querySelectorAll(".chip").forEach(c => c.disabled = true);
+
+  document.getElementById("vAutoStima").textContent = stimaAuto + " min";
+  document.getElementById("vAutoReale").textContent = realeAuto + " min";
+  document.getElementById("vBiciStima").textContent = stimaBici + " min";
+  document.getElementById("vBiciReale").textContent = realeBici + " min";
+
+  const massimo = Math.max(stimaAuto, realeAuto, stimaBici, realeBici) * 1.08;
+  document.getElementById("risultati").style.display = "block";
+  requestAnimationFrame(() => {
+    document.getElementById("bAutoStima").style.width = (stimaAuto / massimo * 100) + "%";
+    document.getElementById("bAutoReale").style.width = (realeAuto / massimo * 100) + "%";
+    document.getElementById("bBiciStima").style.width = (stimaBici / massimo * 100) + "%";
+    document.getElementById("bBiciReale").style.width = (realeBici / massimo * 100) + "%";
+  });
+
+  const delta = realeBici - realeAuto;
+  const dEl = document.getElementById("verdettoDelta");
+  const sEl = document.getElementById("verdettoSpiega");
+  dEl.classList.remove("vince-bici", "pari", "vince-auto");
+  if (delta < 0) {
+    dEl.textContent = "In bici arrivi " + minutiTesto(-delta) + " prima";
+    dEl.classList.add("vince-bici");
+    sEl.textContent = "Su questo tragitto la bici \u00E8 pi\u00F9 veloce dell'auto \u2014 e il tempo dell'auto non tiene nemmeno conto del traffico e della ricerca del parcheggio.";
+  } else if (delta === 0) {
+    dEl.textContent = "Auto e bici impiegano lo stesso tempo";
+    dEl.classList.add("pari");
+    sEl.textContent = "A parit\u00E0 di minuti, l'auto deve per\u00F2 ancora fare i conti con il traffico e con la ricerca del parcheggio: qui la bici \u00E8 di fatto la scelta pi\u00F9 conveniente.";
+  } else if (delta <= 3) {
+    dEl.textContent = "L'auto arriva appena " + minutiTesto(delta) + " prima";
+    dEl.classList.add("pari");
+    sEl.textContent = "Un vantaggio minimo, che non considera il traffico n\u00E9 il tempo per parcheggiare: nella pratica, la differenza tende a sparire.";
+  } else {
+    dEl.textContent = "L'auto arriva " + minutiTesto(delta) + " prima";
+    dEl.classList.add("vince-auto");
+    sEl.textContent = "Su questo tragitto l'auto risparmia tempo su strada. Il suo minutaggio, per\u00F2, non include il traffico n\u00E9 la ricerca del parcheggio \u2014 e ogni chilometro ha il costo in emissioni che vedi qui sotto.";
+  }
+
+  const co2El = document.getElementById("verdettoCo2");
+  if (co2 !== null) {
+    co2El.style.display = "inline-block";
+    co2El.textContent = "Scegliendo la bici eviti " + Math.round(co2) + " g di CO\u2082 su questo tragitto";
+    sommaCo2 += co2;
+  } else {
+    co2El.style.display = "none";
+  }
+
+  partite += 1;
+  sommaDelta += delta;
+
+  document.getElementById("statoTotale").innerHTML =
+    "Tragitti confrontati: " + partite +
+    " &middot; Differenza media bici\u2212auto: " + (sommaDelta / partite).toFixed(1) + " min" +
+    (sommaCo2 > 0 ? "<br>CO\u2082 evitabile scegliendo sempre la bici: " + (sommaCo2 / 1000).toFixed(2) + " kg" : "");
+
+  document.getElementById("risultati").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function nuovaSfida() {
+  bloccato = false;
+  selezione = [];
+  if (lineaAuto) { map.removeLayer(lineaAuto); lineaAuto = null; }
+  if (lineaBici) { map.removeLayer(lineaBici); lineaBici = null; }
+  document.querySelectorAll(".chip").forEach(c => c.disabled = false);
+  document.getElementById("risultati").style.display = "none";
+  document.getElementById("btnVerifica").disabled = false;
+  aggiornaMarkers();
+  aggiornaPannelloStima();
+  map.fitBounds(boundsTutti(), { padding: [30, 30] });
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function boundsTutti() {
+  return L.latLngBounds(PUNTI.map(p => [p.lat, p.lon]));
+}
+
+function fmt(n) { return n.toFixed(5); }
+
+function tarAggiungi(html) {
+  const pan = document.getElementById("tarPanel");
+  pan.innerHTML = html + "<br>" + pan.innerHTML;
+}
+
+function init() {
+  map = L.map("map", { scrollWheelZoom: false });
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    attribution: "&copy; OpenStreetMap contributors",
+    maxZoom: 19
+  }).addTo(map);
+  map.fitBounds(boundsTutti(), { padding: [30, 30] });
+
+  const chipBox = document.getElementById("chips");
+  PUNTI.forEach(p => {
+    markers[p.id] = L.marker([p.lat, p.lon], { icon: iconaPer(p), draggable: TARATURA })
+      .addTo(map)
+      .bindTooltip('<span class="tt-lbl">' + p.nome + "</span>", { direction: "top", offset: [0, -14] })
+      .on("click", () => toccaPunto(p.id));
+
+    if (TARATURA) {
+      markers[p.id].on("dragend", ev => {
+        const c = ev.target.getLatLng();
+        tarAggiungi("<b>" + p.id + "</b> spostato in: <code>lat: " + fmt(c.lat) + ", lon: " + fmt(c.lng) + "</code>");
+      });
+    }
+
+    const b = document.createElement("button");
+    b.className = "chip";
+    b.dataset.id = p.id;
+    b.innerHTML = p.em + " " + p.nome + '<span class="tag"></span>';
+    b.addEventListener("click", () => toccaPunto(p.id));
+    chipBox.appendChild(b);
+  });
+
+  if (TARATURA) {
+    const pan = document.getElementById("tarPanel");
+    pan.style.display = "block";
+    pan.innerHTML = "<b>MODALIT&Agrave; TARATURA ATTIVA</b> \u2014 trascina un marker per correggerne la posizione, oppure clicca sulla mappa lungo un percorso per ottenere un punto di passaggio. Copia le coordinate e incollale nella chat con Claude (o nel file, blocchi PUNTI e VIE).";
+    map.on("click", ev => {
+      tarAggiungi("Punto di passaggio: <code>[" + fmt(ev.latlng.lat) + ", " + fmt(ev.latlng.lng) + "]</code>");
+    });
+  }
+
+  if (DATA_RILEVAZIONE) {
+    document.getElementById("fonteRiga").textContent =
+      "Tempi di percorrenza rilevati da Google Maps il " + DATA_RILEVAZIONE + ".";
+  }
+
+  document.getElementById("sliderAuto").addEventListener("input", e =>
+    document.getElementById("outAuto").textContent = e.target.value);
+  document.getElementById("sliderBici").addEventListener("input", e =>
+    document.getElementById("outBici").textContent = e.target.value);
+  document.getElementById("btnVerifica").addEventListener("click", verifica);
+  document.getElementById("btnNuova").addEventListener("click", nuovaSfida);
+}
+
+init();
+</script>
+</body>
+</html>
