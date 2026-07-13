@@ -467,6 +467,7 @@
 
   <div id="stimaPanel">
     <div class="step-label"><span class="n">2</span> Fai la tua stima</div>
+    <p class="hint" style="margin-top:-2px; margin-bottom:14px;">Trascina i due cursori per indicare i minuti che pensi servano.</p>
     <div class="stima-grid">
       <div class="mode-card auto">
         <h3>In auto</h3>
@@ -926,8 +927,7 @@ async function verifica() {
 
   document.getElementById("statoTotale").innerHTML =
     "Tragitti confrontati: " + partite +
-    " &middot; Differenza media bici\u2212auto: " + (sommaDelta / partite).toFixed(1) + " min" +
-    (sommaCo2 > 0 ? "<br>CO\u2082 evitabile scegliendo sempre la bici: " + (sommaCo2 / 1000).toFixed(2) + " kg" : "");
+    (sommaCo2 > 0 ? " &middot; CO\u2082 evitabile scegliendo sempre la bici: " + (sommaCo2 / 1000).toFixed(2) + " kg" : "");
 
   document.getElementById("risultati").scrollIntoView({ behavior: "smooth", block: "start" });
 }
