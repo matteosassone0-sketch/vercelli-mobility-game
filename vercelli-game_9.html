@@ -643,7 +643,47 @@ const TEMPI = {
   "montefibre|cappuccini": [7, 11],"cappuccini|montefibre": [6, 11],
   "montefibre|coni": [10, 14],   "coni|montefibre": [11, 14],
   "montefibre|exferrovia": [8, 10],"exferrovia|montefibre": [7, 10],
-  "montefibre|ponte": [4, 5],    "ponte|montefibre": [3, 5]
+  "montefibre|ponte": [4, 5],    "ponte|montefibre": [3, 5],
+  "cappuccini|basilica": [8, 11],"basilica|cappuccini": [8, 11],
+  "cappuccini|stazione": [8, 11],"stazione|cappuccini": [9, 11],
+  "cappuccini|borgogna": [6, 8], "borgogna|cappuccini": [6, 9],
+  "cappuccini|ospedale": [8, 10],"ospedale|cappuccini": [8, 9],
+  "cappuccini|stadio": [5, 7],   "stadio|cappuccini": [5, 7],
+  "cappuccini|municipio": [7, 8],"municipio|cappuccini": [6, 8],
+  "cappuccini|teatro": [11, 10], "teatro|cappuccini": [7, 11],
+  "cappuccini|centrocomm": [9, 16],"centrocomm|cappuccini": [9, 16],
+  "cappuccini|pala": [8, 14],    "pala|cappuccini": [9, 15],
+  "cappuccini|aeroporto": [6, 8],"aeroporto|cappuccini": [5, 8],
+  "coni|basilica": [7, 9],       "basilica|coni": [7, 9],
+  "coni|stazione": [7, 10],      "stazione|coni": [7, 10],
+  "coni|borgogna": [10, 9],      "borgogna|coni": [9, 10],
+  "coni|ospedale": [3, 4],       "ospedale|coni": [3, 4],
+  "coni|stadio": [5, 7],         "stadio|coni": [4, 7],
+  "coni|municipio": [9, 9],      "municipio|coni": [8, 8],
+  "coni|teatro": [9, 10],        "teatro|coni": [8, 11],
+  "coni|centrocomm": [2, 3],     "centrocomm|coni": [2, 3],
+  "coni|pala": [9, 13],          "pala|coni": [7, 13],
+  "coni|aeroporto": [6, 9],      "aeroporto|coni": [5, 8],
+  "exferrovia|basilica": [3, 5], "basilica|exferrovia": [4, 5],
+  "exferrovia|stazione": [4, 5], "stazione|exferrovia": [4, 5],
+  "exferrovia|borgogna": [7, 5], "borgogna|exferrovia": [8, 6],
+  "exferrovia|ospedale": [3, 3], "ospedale|exferrovia": [2, 4],
+  "exferrovia|stadio": [3, 4],   "stadio|exferrovia": [4, 5],
+  "exferrovia|municipio": [6, 4],"municipio|exferrovia": [6, 5],
+  "exferrovia|teatro": [6, 6],   "teatro|exferrovia": [6, 6],
+  "exferrovia|centrocomm": [4, 5],"centrocomm|exferrovia": [4, 5],
+  "exferrovia|pala": [5, 9],     "pala|exferrovia": [4, 9],
+  "exferrovia|aeroporto": [6, 8],"aeroporto|exferrovia": [6, 8],
+  "ponte|basilica": [5, 7],      "basilica|ponte": [5, 6],
+  "ponte|stazione": [5, 7],      "stazione|ponte": [6, 10],
+  "ponte|borgogna": [3, 4],      "borgogna|ponte": [3, 4],
+  "ponte|ospedale": [7, 9],      "ospedale|ponte": [8, 8],
+  "ponte|stadio": [5, 6],        "stadio|ponte": [5, 6],
+  "ponte|municipio": [6, 5],     "municipio|ponte": [5, 5],
+  "ponte|teatro": [9, 6],        "teatro|ponte": [5, 6],
+  "ponte|centrocomm": [9, 14],   "centrocomm|ponte": [9, 14],
+  "ponte|pala": [5, 8],          "pala|ponte": [6, 9],
+  "ponte|aeroporto": [5, 8],     "aeroporto|ponte": [5, 9]
 };
 
 /* ============================================================
@@ -659,14 +699,11 @@ const TEMPI = {
    - POSIZIONI: 10 punti storici tarati dall'utente il 10/07/2026;
      5 punti aggiunti l'11/07/2026 con coordinate dell'utente:
      cappuccini, coni, exferrovia, ponte, montefibre.
-   - TEMPI: 130 coppie presenti su 210 totali. Completi: i 10
-     storici tra loro (90), i 4 rioni tra loro (12), montefibre
-     verso tutti gli altri 14 punti (28). MANCANO le 80 coppie tra
-     i 4 rioni (cappuccini, coni, exferrovia, ponte) e i 10 punti
-     storici: in attesa delle rilevazioni dell'utente; nel gioco
-     compaiono in grigio e non sono selezionabili.
-   - CORREZIONE 11/07/2026: exferrovia->ponte in bici corretto da
-     19 a 9 min (errore di trascrizione confermato dall'utente).
+   - TEMPI: 210 coppie su 210 (MATRICE COMPLETA per tutti i 15
+     punti in entrambe le direzioni). Fonte: Google Maps,
+     rilevazione manuale dell'utente 11-12/07/2026.
+   - CORREZIONI applicate: exferrovia->ponte in bici 19->9 min
+     (errore di trascrizione confermato).
    - TRACCIATI verificati e allineati: nessuno (ricontrollare tutto
      con le nuove posizioni)
    - Segnalazioni precedenti, da ricontrollare dopo la taratura:
