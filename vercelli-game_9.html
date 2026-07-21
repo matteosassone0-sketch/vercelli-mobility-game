@@ -124,7 +124,7 @@
 
   .chips {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    grid-template-columns: repeat(4, 1fr);
     gap: 8px;
     margin-top: 12px;
   }
@@ -447,6 +447,7 @@
     #map { height: 340px; }
     .stima-grid, .conf-grid { grid-template-columns: 1fr; }
     .readout { font-size: 38px; }
+    .chips { grid-template-columns: repeat(2, 1fr); }
   }
 </style>
 </head>
@@ -570,9 +571,10 @@ const PUNTI = [
   { id: "aeroporto", nome: "Aeroporto",             lat: 45.31179, lon: 8.42289, em: "\u2708\uFE0F" },
   { id: "cappuccini",nome: "Rione Cappuccini",      lat: 45.30843, lon: 8.44216, em: "\uD83C\uDFD8\uFE0F" },
   { id: "coni",      nome: "Campo Coni",            lat: 45.31911, lon: 8.40248, em: "\uD83C\uDFC3" },
-  { id: "exferrovia",nome: "Ex ferrovia \u2013 Corso M. Prestinari", lat: 45.32369, lon: 8.40958, em: "\uD83D\uDEE4\uFE0F" },
+  { id: "montefibre",nome: "Ex Montefibre",         lat: 45.33282, lon: 8.43183, em: "\uD83C\uDFED" },
   { id: "ponte",     nome: "Ponte del Sesia - Corso Novara", lat: 45.32575, lon: 8.43901, em: "\uD83C\uDF09" },
-  { id: "montefibre",nome: "Ex Montefibre",         lat: 45.33282, lon: 8.43183, em: "\uD83C\uDFED" }
+  { id: "farmacia",  nome: "Farmacia Comunale N.2 - C.so Torino", lat: 45.32374, lon: 8.40392, em: "\uD83D\uDC8A" },
+  { id: "bennet",    nome: "Parcheggio Bennet Canad\u00E0", lat: 45.33431, lon: 8.40667, em: "\uD83C\uDD7F\uFE0F" }
 ];
 
 /* ============================================================
@@ -580,111 +582,97 @@ const PUNTI = [
    Chiave: "partenza|arrivo"  Valore: [minuti auto, minuti bici]
    ============================================================ */
 const TEMPI = {
-  "basilica|stazione": [1, 1],   "stazione|basilica": [2, 2],
-  "basilica|borgogna": [4, 3],   "borgogna|basilica": [5, 3],
-  "basilica|ospedale": [5, 7],   "ospedale|basilica": [5, 6],
-  "basilica|stadio": [5, 5],     "stadio|basilica": [5, 6],
-  "basilica|municipio": [6, 2],  "municipio|basilica": [6, 4],
-  "basilica|teatro": [6, 1],     "teatro|basilica": [3, 2],
-  "basilica|centrocomm": [8, 10],"centrocomm|basilica": [8, 10],
-  "basilica|pala": [3, 5],       "pala|basilica": [4, 5],
-  "basilica|aeroporto": [8, 9],  "aeroporto|basilica": [9, 10],
-  "stazione|borgogna": [5, 5],   "borgogna|stazione": [5, 4],
-  "stazione|ospedale": [5, 7],   "ospedale|stazione": [6, 6],
-  "stazione|stadio": [6, 5],     "stadio|stazione": [6, 6],
-  "stazione|municipio": [7, 4],  "municipio|stazione": [7, 6],
-  "stazione|teatro": [6, 3],     "teatro|stazione": [3, 3],
-  "stazione|centrocomm": [8, 10],"centrocomm|stazione": [8, 11],
-  "stazione|pala": [4, 6],       "pala|stazione": [4, 5],
-  "stazione|aeroporto": [9, 10], "aeroporto|stazione": [10, 11],
-  "borgogna|ospedale": [7, 7],   "ospedale|borgogna": [8, 5],
-  "borgogna|stadio": [5, 4],     "stadio|borgogna": [5, 3],
-  "borgogna|municipio": [6, 2],  "municipio|borgogna": [2, 1],
-  "borgogna|teatro": [9, 2],     "teatro|borgogna": [4, 3],
-  "borgogna|centrocomm": [10, 11],"centrocomm|borgogna": [11, 10],
-  "borgogna|pala": [5, 6],       "pala|borgogna": [6, 8],
-  "borgogna|aeroporto": [6, 7],  "aeroporto|borgogna": [7, 7],
-  "ospedale|stadio": [3, 2],     "stadio|ospedale": [3, 3],
-  "ospedale|municipio": [7, 5],  "municipio|ospedale": [7, 5],
-  "ospedale|teatro": [7, 7],     "teatro|ospedale": [7, 8],
-  "ospedale|centrocomm": [4, 9], "centrocomm|ospedale": [4, 8],
-  "ospedale|pala": [8, 10],      "pala|ospedale": [7, 10],
-  "ospedale|aeroporto": [5, 5],  "aeroporto|ospedale": [5, 6],
-  "stadio|municipio": [3, 3],    "municipio|stadio": [3, 3],
-  "stadio|teatro": [6, 5],       "teatro|stadio": [7, 5],
-  "stadio|centrocomm": [5, 10],  "centrocomm|stadio": [6, 9],
-  "stadio|pala": [8, 11],        "pala|stadio": [8, 9],
-  "stadio|aeroporto": [4, 4],    "aeroporto|stadio": [4, 4],
-  "municipio|teatro": [7, 3],    "teatro|municipio": [8, 3],
-  "municipio|centrocomm": [9, 10],"centrocomm|municipio": [9, 10],
-  "municipio|pala": [8, 7],      "pala|municipio": [9, 7],
-  "municipio|aeroporto": [6, 6], "aeroporto|municipio": [7, 7],
-  "teatro|centrocomm": [10, 11], "centrocomm|teatro": [10, 11],
-  "teatro|pala": [3, 5],         "pala|teatro": [9, 6],
-  "teatro|aeroporto": [9, 9],    "aeroporto|teatro": [11, 10],
-  "centrocomm|pala": [8, 14],    "pala|centrocomm": [7, 14],
-  "centrocomm|aeroporto": [7, 13],"aeroporto|centrocomm": [5, 13],
-  "pala|aeroporto": [9, 13],     "aeroporto|pala": [10, 14],
-  "cappuccini|coni": [7, 15],    "coni|cappuccini": [8, 14],
-  "cappuccini|exferrovia": [8, 11],"exferrovia|cappuccini": [7, 11],
-  "cappuccini|ponte": [3, 9],    "ponte|cappuccini": [4, 8],
-  "coni|exferrovia": [4, 4],     "exferrovia|coni": [3, 4],
-  "coni|ponte": [9, 13],         "ponte|coni": [8, 13],
-  "exferrovia|ponte": [6, 9],    "ponte|exferrovia": [7, 9],
-  "montefibre|basilica": [6, 6], "basilica|montefibre": [5, 6],
-  "montefibre|stazione": [6, 6], "stazione|montefibre": [6, 7],
-  "montefibre|borgogna": [5, 5], "borgogna|montefibre": [4, 4],
-  "montefibre|ospedale": [9, 11],"ospedale|montefibre": [10, 10],
-  "montefibre|stadio": [7, 8],   "stadio|montefibre": [6, 7],
-  "montefibre|municipio": [9, 6],"municipio|montefibre": [7, 5],
-  "montefibre|teatro": [10, 6],  "teatro|montefibre": [5, 5],
-  "montefibre|centrocomm": [10, 15],"centrocomm|montefibre": [10, 15],
-  "montefibre|pala": [5, 8],     "pala|montefibre": [6, 8],
-  "montefibre|aeroporto": [8, 10],"aeroporto|montefibre": [7, 10],
-  "montefibre|cappuccini": [7, 11],"cappuccini|montefibre": [6, 11],
-  "montefibre|coni": [10, 14],   "coni|montefibre": [11, 14],
-  "montefibre|exferrovia": [8, 10],"exferrovia|montefibre": [7, 10],
-  "montefibre|ponte": [4, 5],    "ponte|montefibre": [3, 5],
-  "cappuccini|basilica": [8, 11],"basilica|cappuccini": [8, 11],
-  "cappuccini|stazione": [8, 11],"stazione|cappuccini": [9, 11],
-  "cappuccini|borgogna": [6, 8], "borgogna|cappuccini": [6, 9],
-  "cappuccini|ospedale": [8, 10],"ospedale|cappuccini": [8, 9],
-  "cappuccini|stadio": [5, 7],   "stadio|cappuccini": [5, 7],
-  "cappuccini|municipio": [7, 8],"municipio|cappuccini": [6, 8],
-  "cappuccini|teatro": [11, 10], "teatro|cappuccini": [7, 11],
-  "cappuccini|centrocomm": [9, 16],"centrocomm|cappuccini": [9, 16],
-  "cappuccini|pala": [8, 14],    "pala|cappuccini": [9, 15],
-  "cappuccini|aeroporto": [6, 8],"aeroporto|cappuccini": [5, 8],
-  "coni|basilica": [7, 9],       "basilica|coni": [7, 9],
-  "coni|stazione": [7, 10],      "stazione|coni": [7, 10],
-  "coni|borgogna": [10, 9],      "borgogna|coni": [9, 10],
-  "coni|ospedale": [3, 4],       "ospedale|coni": [3, 4],
-  "coni|stadio": [5, 7],         "stadio|coni": [4, 7],
-  "coni|municipio": [9, 9],      "municipio|coni": [8, 8],
-  "coni|teatro": [9, 10],        "teatro|coni": [8, 11],
-  "coni|centrocomm": [2, 3],     "centrocomm|coni": [2, 3],
-  "coni|pala": [9, 13],          "pala|coni": [7, 13],
-  "coni|aeroporto": [6, 9],      "aeroporto|coni": [5, 8],
-  "exferrovia|basilica": [3, 5], "basilica|exferrovia": [4, 5],
-  "exferrovia|stazione": [4, 5], "stazione|exferrovia": [4, 5],
-  "exferrovia|borgogna": [7, 5], "borgogna|exferrovia": [8, 6],
-  "exferrovia|ospedale": [3, 3], "ospedale|exferrovia": [2, 4],
-  "exferrovia|stadio": [3, 4],   "stadio|exferrovia": [4, 5],
-  "exferrovia|municipio": [6, 4],"municipio|exferrovia": [6, 5],
-  "exferrovia|teatro": [6, 6],   "teatro|exferrovia": [6, 6],
-  "exferrovia|centrocomm": [4, 5],"centrocomm|exferrovia": [4, 5],
-  "exferrovia|pala": [5, 9],     "pala|exferrovia": [4, 9],
-  "exferrovia|aeroporto": [6, 8],"aeroporto|exferrovia": [6, 8],
-  "ponte|basilica": [5, 7],      "basilica|ponte": [5, 6],
-  "ponte|stazione": [5, 7],      "stazione|ponte": [6, 10],
-  "ponte|borgogna": [3, 4],      "borgogna|ponte": [3, 4],
-  "ponte|ospedale": [7, 9],      "ospedale|ponte": [8, 8],
-  "ponte|stadio": [5, 6],        "stadio|ponte": [5, 6],
-  "ponte|municipio": [6, 5],     "municipio|ponte": [5, 5],
-  "ponte|teatro": [9, 6],        "teatro|ponte": [5, 6],
-  "ponte|centrocomm": [9, 14],   "centrocomm|ponte": [9, 14],
-  "ponte|pala": [5, 8],          "pala|ponte": [6, 9],
-  "ponte|aeroporto": [5, 8],     "aeroporto|ponte": [5, 9]
+  "basilica|stazione": [1, 1],	"stazione|basilica": [2, 2],
+  "basilica|borgogna": [4, 3],	"borgogna|basilica": [5, 3],
+  "basilica|ospedale": [5, 7],	"ospedale|basilica": [5, 6],
+  "basilica|stadio": [5, 5],	"stadio|basilica": [5, 6],
+  "basilica|municipio": [6, 2],	"municipio|basilica": [6, 4],
+  "basilica|teatro": [6, 1],	"teatro|basilica": [3, 2],
+  "basilica|centrocomm": [8, 10],	"centrocomm|basilica": [8, 10],
+  "basilica|pala": [3, 5],	"pala|basilica": [4, 5],
+  "basilica|aeroporto": [8, 9],	"aeroporto|basilica": [9, 10],
+  "stazione|borgogna": [5, 5],	"borgogna|stazione": [5, 4],
+  "stazione|ospedale": [5, 7],	"ospedale|stazione": [6, 6],
+  "stazione|stadio": [6, 5],	"stadio|stazione": [6, 6],
+  "stazione|municipio": [7, 4],	"municipio|stazione": [7, 6],
+  "stazione|teatro": [6, 3],	"teatro|stazione": [3, 3],
+  "stazione|centrocomm": [8, 10],	"centrocomm|stazione": [8, 11],
+  "stazione|pala": [4, 6],	"pala|stazione": [4, 5],
+  "stazione|aeroporto": [9, 10],	"aeroporto|stazione": [10, 11],
+  "borgogna|ospedale": [7, 7],	"ospedale|borgogna": [8, 5],
+  "borgogna|stadio": [5, 4],	"stadio|borgogna": [5, 3],
+  "borgogna|municipio": [6, 2],	"municipio|borgogna": [2, 1],
+  "borgogna|teatro": [9, 2],	"teatro|borgogna": [4, 3],
+  "borgogna|centrocomm": [10, 11],	"centrocomm|borgogna": [11, 10],
+  "borgogna|pala": [5, 6],	"pala|borgogna": [6, 8],
+  "borgogna|aeroporto": [6, 7],	"aeroporto|borgogna": [7, 7],
+  "ospedale|stadio": [3, 2],	"stadio|ospedale": [3, 3],
+  "ospedale|municipio": [7, 5],	"municipio|ospedale": [7, 5],
+  "ospedale|teatro": [7, 7],	"teatro|ospedale": [7, 8],
+  "ospedale|centrocomm": [4, 9],	"centrocomm|ospedale": [4, 8],
+  "ospedale|pala": [8, 10],	"pala|ospedale": [7, 10],
+  "ospedale|aeroporto": [5, 5],	"aeroporto|ospedale": [5, 6],
+  "stadio|municipio": [3, 3],	"municipio|stadio": [3, 3],
+  "stadio|teatro": [6, 5],	"teatro|stadio": [7, 5],
+  "stadio|centrocomm": [5, 10],	"centrocomm|stadio": [6, 9],
+  "stadio|pala": [8, 11],	"pala|stadio": [8, 9],
+  "stadio|aeroporto": [4, 4],	"aeroporto|stadio": [4, 4],
+  "municipio|teatro": [7, 3],	"teatro|municipio": [8, 3],
+  "municipio|centrocomm": [9, 10],	"centrocomm|municipio": [9, 10],
+  "municipio|pala": [8, 7],	"pala|municipio": [9, 7],
+  "municipio|aeroporto": [6, 6],	"aeroporto|municipio": [7, 7],
+  "teatro|centrocomm": [10, 11],	"centrocomm|teatro": [10, 11],
+  "teatro|pala": [3, 5],	"pala|teatro": [9, 6],
+  "teatro|aeroporto": [9, 9],	"aeroporto|teatro": [11, 10],
+  "centrocomm|pala": [8, 14],	"pala|centrocomm": [7, 14],
+  "centrocomm|aeroporto": [7, 13],	"aeroporto|centrocomm": [5, 13],
+  "pala|aeroporto": [9, 13],	"aeroporto|pala": [10, 14],
+  "cappuccini|coni": [7, 15],	"coni|cappuccini": [8, 14],
+  "cappuccini|ponte": [3, 9],	"ponte|cappuccini": [4, 8],
+  "coni|ponte": [9, 13],	"ponte|coni": [8, 13],
+  "montefibre|basilica": [6, 6],	"basilica|montefibre": [5, 6],
+  "montefibre|stazione": [6, 6],	"stazione|montefibre": [6, 7],
+  "montefibre|borgogna": [5, 5],	"borgogna|montefibre": [4, 4],
+  "montefibre|ospedale": [9, 11],	"ospedale|montefibre": [10, 10],
+  "montefibre|stadio": [7, 8],	"stadio|montefibre": [6, 7],
+  "montefibre|municipio": [9, 6],	"municipio|montefibre": [7, 5],
+  "montefibre|teatro": [10, 6],	"teatro|montefibre": [5, 5],
+  "montefibre|centrocomm": [10, 15],	"centrocomm|montefibre": [10, 15],
+  "montefibre|pala": [5, 8],	"pala|montefibre": [6, 8],
+  "montefibre|aeroporto": [8, 10],	"aeroporto|montefibre": [7, 10],
+  "montefibre|cappuccini": [7, 11],	"cappuccini|montefibre": [6, 11],
+  "montefibre|coni": [10, 14],	"coni|montefibre": [11, 14],
+  "montefibre|ponte": [4, 5],	"ponte|montefibre": [3, 5],
+  "cappuccini|basilica": [8, 11],	"basilica|cappuccini": [8, 11],
+  "cappuccini|stazione": [8, 11],	"stazione|cappuccini": [9, 11],
+  "cappuccini|borgogna": [6, 8],	"borgogna|cappuccini": [6, 9],
+  "cappuccini|ospedale": [8, 10],	"ospedale|cappuccini": [8, 9],
+  "cappuccini|stadio": [5, 7],	"stadio|cappuccini": [5, 7],
+  "cappuccini|municipio": [7, 8],	"municipio|cappuccini": [6, 8],
+  "cappuccini|teatro": [11, 10],	"teatro|cappuccini": [7, 11],
+  "cappuccini|centrocomm": [9, 16],	"centrocomm|cappuccini": [9, 16],
+  "cappuccini|pala": [8, 14],	"pala|cappuccini": [9, 15],
+  "cappuccini|aeroporto": [6, 8],	"aeroporto|cappuccini": [5, 8],
+  "coni|basilica": [7, 9],	"basilica|coni": [7, 9],
+  "coni|stazione": [7, 10],	"stazione|coni": [7, 10],
+  "coni|borgogna": [10, 9],	"borgogna|coni": [9, 10],
+  "coni|ospedale": [3, 4],	"ospedale|coni": [3, 4],
+  "coni|stadio": [5, 7],	"stadio|coni": [4, 7],
+  "coni|municipio": [9, 9],	"municipio|coni": [8, 8],
+  "coni|teatro": [9, 10],	"teatro|coni": [8, 11],
+  "coni|centrocomm": [2, 3],	"centrocomm|coni": [2, 3],
+  "coni|pala": [9, 13],	"pala|coni": [7, 13],
+  "coni|aeroporto": [6, 9],	"aeroporto|coni": [5, 8],
+  "ponte|basilica": [5, 7],	"basilica|ponte": [5, 6],
+  "ponte|stazione": [5, 7],	"stazione|ponte": [6, 10],
+  "ponte|borgogna": [3, 4],	"borgogna|ponte": [3, 4],
+  "ponte|ospedale": [7, 9],	"ospedale|ponte": [8, 8],
+  "ponte|stadio": [5, 6],	"stadio|ponte": [5, 6],
+  "ponte|municipio": [6, 5],	"municipio|ponte": [5, 5],
+  "ponte|teatro": [9, 6],	"teatro|ponte": [5, 6],
+  "ponte|centrocomm": [9, 14],	"centrocomm|ponte": [9, 14],
+  "ponte|pala": [5, 8],	"pala|ponte": [6, 9],
+  "ponte|aeroporto": [5, 8],	"aeroporto|ponte": [5, 9]
 };
 
 /* ============================================================
@@ -698,16 +686,16 @@ const TEMPI = {
 
    REGISTRO TARATURE (aggiornato da Claude a ogni sessione):
    - POSIZIONI: 10 punti storici tarati dall'utente il 10/07/2026;
-     5 punti aggiunti l'11/07/2026 con coordinate dell'utente:
-     cappuccini, coni, exferrovia, ponte, montefibre.
-   - TEMPI: 210 coppie su 210 (MATRICE COMPLETA per tutti i 15
-     punti in entrambe le direzioni). Fonte: Google Maps,
-     rilevazione manuale dell'utente 11-12/07/2026.
-   - CORREZIONI applicate: exferrovia->ponte in bici 19->9 min
-     (errore di trascrizione confermato).
-   - TRACCIATI verificati e allineati: nessuno (ricontrollare tutto
-     con le nuove posizioni)
-   - Segnalazioni precedenti, da ricontrollare dopo la taratura:
+     4 punti aggiunti l'11/07/2026: cappuccini, coni, ponte,
+     montefibre. Il 12/07/2026 aggiunti farmacia e bennet; rimosso
+     exferrovia (e le 28 coppie di tempi che lo coinvolgevano).
+   - TEMPI: 182 coppie su 240 totali. Complete tra i 14 punti gia'
+     rilevati. MANCANO le 58 coppie tra i 2 nuovi punti (farmacia,
+     bennet) e gli altri 14: nel gioco quelle destinazioni compaiono
+     in grigio finche' i tempi non vengono forniti.
+   - Fonte: Google Maps, rilevazione manuale dell'utente 11-12/07/2026.
+   - TRACCIATI: verifica opzionale con #taratura (vedi conversazione)
+   - Segnalazioni precedenti da ricontrollare in fase di taratura:
      basilica->borgogna (auto: Google passa per via Salvatore Vinci),
      borgogna->basilica (bici: Google passa per via Gioberti, via del
      Duomo, via Frova, via Simone di Collobiano, via Brighinzio)
