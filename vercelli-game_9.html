@@ -672,7 +672,65 @@ const TEMPI = {
   "ponte|teatro": [9, 6],	"teatro|ponte": [5, 6],
   "ponte|centrocomm": [9, 14],	"centrocomm|ponte": [9, 14],
   "ponte|pala": [5, 8],	"pala|ponte": [6, 9],
-  "ponte|aeroporto": [5, 8],	"aeroporto|ponte": [5, 9]
+  "ponte|aeroporto": [5, 8],	"aeroporto|ponte": [5, 9],
+"bennet|basilica": [4, 6],
+  "basilica|bennet": [4, 6],
+  "bennet|stazione": [5, 7],
+  "stazione|bennet": [5, 6],
+  "bennet|borgogna": [8, 9],
+  "borgogna|bennet": [8, 9],
+  "bennet|ospedale": [7, 9],
+  "ospedale|bennet": [7, 11],
+  "bennet|stadio": [8, 10],
+  "stadio|bennet": [7, 11],
+  "bennet|municipio": [9, 9],
+  "municipio|bennet": [9, 10],
+  "bennet|teatro": [9, 7],
+  "teatro|bennet": [6, 8],
+  "bennet|centrocomm": [7, 11],
+  "centrocomm|bennet": [7, 13],
+  "bennet|pala": [3, 6],
+  "pala|bennet": [3, 6],
+  "bennet|aeroporto": [10, 14],
+  "aeroporto|bennet": [11, 15],
+  "bennet|cappuccini": [11, 16],
+  "cappuccini|bennet": [10, 16],
+  "bennet|coni": [7, 10],
+  "coni|bennet": [8, 12],
+  "bennet|farmacia": [5, 7],
+  "farmacia|bennet": [6, 9],
+  "bennet|ponte": [8, 12],
+  "ponte|bennet": [8, 12],
+  "bennet|montefibre": [8, 11],
+  "montefibre|bennet": [8, 11],
+  "farmacia|basilica": [4, 6],
+  "basilica|farmacia": [5, 6],
+  "farmacia|stazione": [5, 7],
+  "stazione|farmacia": [6, 7],
+  "farmacia|borgogna": [7, 6],
+  "borgogna|farmacia": [9, 7],
+  "farmacia|ospedale": [4, 4],
+  "ospedale|farmacia": [3, 5],
+  "farmacia|stadio": [5, 5],
+  "stadio|farmacia": [5, 6],
+  "farmacia|municipio": [7, 6],
+  "municipio|farmacia": [7, 6],
+  "farmacia|teatro": [7, 7],
+  "teatro|farmacia": [7, 8],
+  "farmacia|centrocomm": [3, 4],
+  "centrocomm|farmacia": [4, 4],
+  "farmacia|pala": [6, 11],
+  "pala|farmacia": [5, 10],
+  "farmacia|aeroporto": [7, 9],
+  "aeroporto|farmacia": [7, 9],
+  "farmacia|cappuccini": [8, 12],
+  "cappuccini|farmacia": [9, 12],
+  "farmacia|coni": [3, 3],
+  "coni|farmacia": [3, 4],
+  "farmacia|ponte": [7, 10],
+  "ponte|farmacia": [8, 10],
+  "farmacia|montefibre": [8, 11],
+  "montefibre|farmacia": [10, 12],
 };
 
 /* ============================================================
@@ -685,14 +743,11 @@ const TEMPI = {
    cliccando sulla mappa lungo il percorso corretto.
 
    REGISTRO TARATURE (aggiornato da Claude a ogni sessione):
-   - POSIZIONI: 10 punti storici tarati dall'utente il 10/07/2026;
-     4 punti aggiunti l'11/07/2026: cappuccini, coni, ponte,
-     montefibre. Il 12/07/2026 aggiunti farmacia e bennet; rimosso
-     exferrovia (e le 28 coppie di tempi che lo coinvolgevano).
-   - TEMPI: 182 coppie su 240 totali. Complete tra i 14 punti gia'
-     rilevati. MANCANO le 58 coppie tra i 2 nuovi punti (farmacia,
-     bennet) e gli altri 14: nel gioco quelle destinazioni compaiono
-     in grigio finche' i tempi non vengono forniti.
+   - POSIZIONI: 16 punti, coordinate tarate dall'utente (10-12/07/2026).
+     Storici (10) + montefibre, cappuccini, coni, ponte, farmacia,
+     bennet. exferrovia rimosso il 12/07/2026.
+   - TEMPI: 240 coppie su 240 (MATRICE COMPLETA per tutti i 16 punti
+     in entrambe le direzioni).
    - Fonte: Google Maps, rilevazione manuale dell'utente 11-12/07/2026.
    - TRACCIATI: verifica opzionale con #taratura (vedi conversazione)
    - Segnalazioni precedenti da ricontrollare in fase di taratura:
